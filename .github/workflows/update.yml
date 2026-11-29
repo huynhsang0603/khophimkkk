@@ -1,0 +1,31 @@
+name: Cap nhat 7 danh muc KKPhim
+on:
+  schedule:
+    - cron: '0 * * * *' # Tự động chạy mỗi 1 tiếng
+  workflow_dispatch:     # Cho phép bấm chạy thủ công ngay lập tức
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: node build.js
+
+      - run: |
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit --amend -m "Cap nhat phim moi" || git commit -m "Cap nhat phim moi"
+            git push origin main --force
+          fi
